@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuickBite — Smart Food Ordering</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e0c;
+    --surface: #1a1916;
+    --card: #222019;
+    --accent: #e8b84b;
+    --accent2: #e8734b;
+    --text: #f0ece3;
+    --muted: #8a8070;
+    --border: #2e2b24;
+    --green: #5eb87a;
+    --red: #e05c5c;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 2.5rem;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: rgba(15,14,12,0.92);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem;
+    font-weight: 900;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+
+  .logo span { color: var(--accent2); }
+
+  .algo-badge {
+    background: var(--border);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    padding: 0.35rem 0.9rem;
+    border-radius: 100px;
+    text-transform: uppercase;
+  }
+
+  .cart-btn {
+    background: var(--accent);
+    color: #0f0e0c;
+    border: none;
+    padding: 0.6rem 1.4rem;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: background 0.2s, transform 0.15s;
+  }
+
+  .cart-btn:hover { background: #f5cc6a; transform: scale(1.03); }
+
+  .cart-count {
+    background: var(--accent2);
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 0.72rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 3rem 2.5rem 1.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    max-width: 550px;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    max-width: 300px;
+    line-height: 1.6;
+  }
+
+  /* BUDGET BAR */
+  .budget-bar {
+    margin: 0 2.5rem 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.2rem 1.8rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .budget-bar label {
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .budget-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.5rem 1rem;
+  }
+
+  .budget-input-wrap span { color: var(--accent); font-weight: 700; font-size: 1rem; }
+
+  .budget-input-wrap input {
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    width: 90px;
+  }
+
+  .algo-btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #0f0e0c;
+    border: none;
+    padding: 0.65rem 1.6rem;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    white-space: nowrap;
+  }
+
+  .algo-btn:hover { opacity: 0.9; transform: scale(1.03); }
+
+  .budget-display {
+    margin-left: auto;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .budget-display strong { color: var(--accent); font-size: 1rem; }
+
+  /* MENU GRID */
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    padding: 0 2.5rem 1rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+  }
+
+  .section-title span {
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 0.25rem;
+  }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 1.2rem;
+    padding: 0 2.5rem 3rem;
+  }
+
+  .menu-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .menu-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 12px 40px rgba(232,184,75,0.1);
+  }
+
+  .menu-card.selected {
+    border-color: var(--green);
+    box-shadow: 0 0 0 2px rgba(94,184,122,0.25);
+  }
+
+  .menu-card.greedy-picked {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(232,184,75,0.3);
+    animation: pulse-gold 0.6s ease;
+  }
+
+  @keyframes pulse-gold {
+    0% { box-shadow: 0 0 0 0 rgba(232,184,75,0.6); }
+    100% { box-shadow: 0 0 0 12px rgba(232,184,75,0); }
+  }
+
+  .card-emoji {
+    font-size: 3.5rem;
+    display: block;
+    text-align: center;
+    padding: 1.5rem 1rem 0.5rem;
+    line-height: 1;
+  }
+
+  .card-body { padding: 0.9rem 1.2rem 1.2rem; }
+
+  .card-name {
+    font-weight: 600;
+    font-size: 1rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.6rem;
+  }
+
+  .card-price {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  .card-rating {
+    font-size: 0.75rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .card-rating .star { color: var(--accent); }
+
+  .value-chip {
+    background: var(--border);
+    border-radius: 100px;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .value-chip.high { background: rgba(94,184,122,0.15); color: var(--green); }
+  .value-chip.mid { background: rgba(232,184,75,0.15); color: var(--accent); }
+  .value-chip.low { background: rgba(224,92,92,0.1); color: var(--red); }
+
+  .add-btn {
+    width: 100%;
+    margin-top: 0.8rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.55rem;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .add-btn:hover { background: var(--accent); color: #0f0e0c; border-color: var(--accent); }
+  .add-btn.added { background: var(--green); color: white; border-color: var(--green); }
+
+  .greedy-tag {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--accent);
+    color: #0f0e0c;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 0.25rem 0.5rem;
+    border-radius: 100px;
+    text-transform: uppercase;
+    display: none;
+  }
+
+  .menu-card.greedy-picked .greedy-tag { display: block; }
+
+  /* ALGORITHM PANEL */
+  .algo-panel {
+    margin: 0 2.5rem 2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    display: none;
+  }
+
+  .algo-panel.visible { display: block; animation: slideIn 0.35s ease; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .algo-header {
+    padding: 1rem 1.5rem;
+    background: rgba(232,184,75,0.07);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .algo-header h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .algo-header p { font-size: 0.78rem; color: var(--muted); }
+
+  .algo-steps {
+    padding: 1.2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .algo-step {
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+    font-size: 0.82rem;
+    padding: 0.4rem 0;
+    animation: fadeStep 0.3s ease forwards;
+    opacity: 0;
+  }
+
+  @keyframes fadeStep {
+    to { opacity: 1; }
+  }
+
+  .step-num {
+    min-width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #0f0e0c;
+    font-weight: 700;
+    font-size: 0.7rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+
+  .step-text { color: var(--text); line-height: 1.5; }
+  .step-text em { color: var(--accent); font-style: normal; font-weight: 600; }
+
+  /* ORDER PANEL */
+  .order-section {
+    margin: 0 2.5rem 3rem;
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .order-list {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+  }
+
+  .order-header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .clear-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.75rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 100px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .clear-btn:hover { border-color: var(--red); color: var(--red); }
+
+  .order-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.9rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    animation: fadeStep 0.25s ease forwards;
+    opacity: 0;
+  }
+
+  .order-item:last-child { border-bottom: none; }
+
+  .order-item-emoji { font-size: 1.6rem; }
+  .order-item-name { flex: 1; font-weight: 500; font-size: 0.9rem; }
+  .order-item-price { color: var(--accent); font-weight: 700; font-size: 0.9rem; }
+
+  .remove-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1.1rem;
+    line-height: 1;
+    transition: color 0.2s;
+    padding: 0.2rem;
+  }
+
+  .remove-btn:hover { color: var(--red); }
+
+  .empty-state {
+    padding: 2.5rem;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+
+  .empty-state .empty-icon { font-size: 2.5rem; display: block; margin-bottom: 0.5rem; }
+
+  /* SUMMARY CARD */
+  .summary-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 1.5rem;
+    position: sticky;
+    top: 90px;
+  }
+
+  .summary-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 1.2rem;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    padding: 0.45rem 0;
+    color: var(--muted);
+  }
+
+  .summary-row.total {
+    border-top: 1px solid var(--border);
+    margin-top: 0.5rem;
+    padding-top: 0.9rem;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  .summary-row.total span:last-child { color: var(--accent); }
+
+  .remaining-bar-wrap {
+    margin: 1rem 0;
+  }
+
+  .remaining-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+
+  .remaining-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+
+  .remaining-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), var(--accent));
+    border-radius: 100px;
+    transition: width 0.4s ease;
+  }
+
+  .remaining-fill.over { background: var(--red); }
+
+  .place-btn {
+    width: 100%;
+    margin-top: 1.2rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #0f0e0c;
+    border: none;
+    padding: 0.85rem;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+
+  .place-btn:hover { opacity: 0.9; transform: scale(1.02); }
+  .place-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    padding: 0.8rem 1.6rem;
+    border-radius: 100px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    z-index: 999;
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(6px);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.show { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 2.5rem;
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+    animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .modal .check { font-size: 3rem; display: block; margin-bottom: 1rem; }
+
+  .modal h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    margin-bottom: 0.5rem;
+    color: var(--accent);
+  }
+
+  .modal p { color: var(--muted); font-size: 0.88rem; margin-bottom: 1.5rem; line-height: 1.6; }
+
+  .modal-btn {
+    background: var(--accent);
+    color: #0f0e0c;
+    border: none;
+    padding: 0.75rem 2rem;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 768px) {
+    .order-section { grid-template-columns: 1fr; }
+    .menu-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+    header { padding: 1rem 1.2rem; }
+    .hero, .budget-bar, .menu-grid, .algo-panel, .order-section, .section-title { padding-left: 1.2rem; padding-right: 1.2rem; }
+    .budget-bar { margin-left: 1.2rem; margin-right: 1.2rem; }
+    .algo-panel { margin-left: 1.2rem; margin-right: 1.2rem; }
+    .order-section { margin-left: 1.2rem; margin-right: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Quick<span>Bite</span></div>
+  <div class="algo-badge">⚡ Greedy Algorithm</div>
+  <button class="cart-btn" onclick="scrollToOrder()">
+    🛒 My Order <span class="cart-count" id="cartCount">0</span>
+  </button>
+</header>
+
+<div class="hero">
+  <div>
+    <h1>Order <em>Smart,</em><br>Eat Better.</h1>
+  </div>
+  <p>Uses a <strong>Greedy Algorithm</strong> to pick the best value meals within your budget — automatically!</p>
+</div>
+
+<!-- BUDGET BAR -->
+<div class="budget-bar">
+  <label>Your Budget</label>
+  <div class="budget-input-wrap">
+    <span>₹</span>
+    <input type="number" id="budgetInput" value="300" min="50" max="2000" />
+  </div>
+  <button class="algo-btn" onclick="runGreedy()">🤖 Auto-Pick Best Meals</button>
+  <div class="budget-display">
+    Remaining: <strong id="remainingDisplay">₹300</strong>
+  </div>
+</div>
+
+<!-- ALGO STEPS PANEL -->
+<div class="algo-panel" id="algoPanel">
+  <div class="algo-header">
+    <div>
+      <h3>🧠 Greedy Algorithm — Step by Step</h3>
+      <p>How the algorithm chose your meals</p>
+    </div>
+  </div>
+  <div class="algo-steps" id="algoSteps"></div>
+</div>
+
+<!-- MENU -->
+<div class="section-title">
+  <span>Menu</span>
+  Choose Your Items
+</div>
+
+<div class="menu-grid" id="menuGrid"></div>
+
+<!-- ORDER SECTION -->
+<div id="orderAnchor"></div>
+<div class="section-title">
+  <span>Your Order</span>
+  Selected Items
+</div>
+
+<div class="order-section">
+  <div class="order-list" id="orderList">
+    <div class="order-header">
+      Order Summary
+      <button class="clear-btn" onclick="clearOrder()">Clear All</button>
+    </div>
+    <div id="orderItems">
+      <div class="empty-state"><span class="empty-icon">🍽️</span>No items yet. Pick from the menu!</div>
+    </div>
+  </div>
+
+  <div class="summary-card">
+    <h3>Bill Summary</h3>
+    <div class="summary-row"><span>Items</span><span id="sumItems">0</span></div>
+    <div class="summary-row"><span>Subtotal</span><span id="sumSubtotal">₹0</span></div>
+    <div class="summary-row"><span>GST (5%)</span><span id="sumTax">₹0</span></div>
+    <div class="summary-row total"><span>Total</span><span id="sumTotal">₹0</span></div>
+
+    <div class="remaining-bar-wrap">
+      <div class="remaining-bar-label">
+        <span>Budget Used</span>
+        <span id="budgetPct">0%</span>
+      </div>
+      <div class="remaining-bar">
+        <div class="remaining-fill" id="remainingFill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <button class="place-btn" id="placeBtn" onclick="placeOrder()" disabled>Place Order →</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <span class="check">🎉</span>
+    <h2>Order Placed!</h2>
+    <p id="modalMsg">Your order has been placed successfully. The kitchen is on it!</p>
+    <button class="modal-btn" onclick="closeModal()">Start New Order</button>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────
+const MENU = [
+  { id:1,  name:"Veg Burger",      emoji:"🍔", price:89,  rating:4.2, category:"Main" },
+  { id:2,  name:"Masala Fries",    emoji:"🍟", price:59,  rating:4.5, category:"Side" },
+  { id:3,  name:"Paneer Wrap",     emoji:"🌯", price:120, rating:4.7, category:"Main" },
+  { id:4,  name:"Mango Lassi",     emoji:"🥭", price:65,  rating:4.8, category:"Drink" },
+  { id:5,  name:"Veg Pizza",       emoji:"🍕", price:175, rating:4.3, category:"Main" },
+  { id:6,  name:"Cold Coffee",     emoji:"☕", price:79,  rating:4.6, category:"Drink" },
+  { id:7,  name:"Noodles",         emoji:"🍜", price:99,  rating:4.1, category:"Main" },
+  { id:8,  name:"Gulab Jamun",     emoji:"🍩", price:49,  rating:4.9, category:"Dessert" },
+  { id:9,  name:"Spring Rolls",    emoji:"🥢", price:85,  rating:4.4, category:"Side" },
+  { id:10, name:"Chocolate Shake", emoji:"🍫", price:95,  rating:4.7, category:"Drink" },
+  { id:11, name:"Samosa (2pcs)",   emoji:"🥟", price:40,  rating:4.3, category:"Snack" },
+  { id:12, name:"Rajma Chawal",    emoji:"🍛", price:110, rating:4.5, category:"Main" },
+];
+
+// Compute value = rating / price (greedy key)
+MENU.forEach(item => {
+  item.value = item.rating / item.price;
+});
+
+// ─── STATE ───────────────────────────────────────────────────────────────
+let order = [];
+let greedyPicked = new Set();
+
+// ─── RENDER MENU ─────────────────────────────────────────────────────────
+function getValueLabel(v) {
+  if (v >= 0.05) return { label: "High Value", cls: "high" };
+  if (v >= 0.035) return { label: "Mid Value", cls: "mid" };
+  return { label: "Low Value", cls: "low" };
+}
+
+function renderMenu() {
+  const grid = document.getElementById("menuGrid");
+  grid.innerHTML = MENU.map(item => {
+    const vl = getValueLabel(item.value);
+    const inOrder = order.some(o => o.id === item.id);
+    return `
+    <div class="menu-card ${inOrder ? "selected" : ""} ${greedyPicked.has(item.id) ? "greedy-picked" : ""}" id="card-${item.id}" onclick="toggleItem(${item.id})">
+      <div class="greedy-tag">★ Best Pick</div>
+      <span class="card-emoji">${item.emoji}</span>
+      <div class="card-body">
+        <div class="card-name">${item.name}</div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:2px">${item.category}</div>
+        <div class="card-meta">
+          <span class="card-price">₹${item.price}</span>
+          <span class="card-rating"><span class="star">★</span>${item.rating}</span>
+        </div>
+        <div style="margin-top:0.5rem">
+          <span class="value-chip ${vl.cls}">Value: ${item.value.toFixed(3)}</span>
+        </div>
+        <button class="add-btn ${inOrder ? "added" : ""}" onclick="event.stopPropagation(); toggleItem(${item.id})">
+          ${inOrder ? "✓ Added" : "+ Add to Order"}
+        </button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+// ─── TOGGLE ITEM ─────────────────────────────────────────────────────────
+function toggleItem(id) {
+  const item = MENU.find(m => m.id === id);
+  const idx = order.findIndex(o => o.id === id);
+  if (idx >= 0) {
+    order.splice(idx, 1);
+    showToast(`Removed ${item.emoji} ${item.name}`);
+  } else {
+    order.push(item);
+    showToast(`Added ${item.emoji} ${item.name}`);
+  }
+  renderAll();
+}
+
+function clearOrder() {
+  order = [];
+  greedyPicked.clear();
+  document.getElementById("algoPanel").classList.remove("visible");
+  renderAll();
+}
+
+// ─── GREEDY ALGORITHM ────────────────────────────────────────────────────
+// Sort by value (rating/price) descending, pick until budget exhausted
+function runGreedy() {
+  const budget = parseFloat(document.getElementById("budgetInput").value) || 300;
+  greedyPicked.clear();
+  order = [];
+
+  // Step 1: Compute value ratio for each item
+  const sorted = [...MENU].sort((a, b) => b.value - a.value);
+
+  let remaining = budget;
+  const picked = [];
+  const skipped = [];
+
+  for (const item of sorted) {
+    if (item.price <= remaining) {
+      picked.push(item);
+      greedyPicked.add(item.id);
+      order.push(item);
+      remaining -= item.price;
+    } else {
+      skipped.push(item);
+    }
+  }
+
+  // Show steps
+  showAlgoSteps(budget, sorted, picked, remaining);
+  renderAll();
+  showToast("🤖 Greedy picks applied!");
+  scrollToOrder();
+}
+
+function showAlgoSteps(budget, sorted, picked, remaining) {
+  const panel = document.getElementById("algoPanel");
+  const steps = document.getElementById("algoSteps");
+  panel.classList.add("visible");
+
+  const topItems = sorted.slice(0, 4).map(i => `${i.emoji}${i.name}(${i.value.toFixed(3)})`).join(", ");
+
+  const stepsData = [
+    `<em>Input:</em> Budget = ₹${budget}, ${MENU.length} menu items available.`,
+    `<em>Step 1 — Compute Value Ratio:</em> For each item, calculate <strong>Rating ÷ Price</strong>. Higher = better deal. (e.g., Gulab Jamun = 4.9÷49 = 0.100)`,
+    `<em>Step 2 — Sort by Value (Greedy Choice):</em> Sort all items descending by value ratio. Top picks: ${topItems}...`,
+    `<em>Step 3 — Greedy Selection:</em> Iterate sorted list. Pick item if its price ≤ remaining budget. Skip otherwise. Never reconsider skipped items.`,
+    `<em>Result:</em> Picked <strong>${picked.length} items</strong> totaling ₹${budget - remaining}. Budget used: ${((budget-remaining)/budget*100).toFixed(1)}%. Remaining: ₹${remaining.toFixed(0)}.`,
+  ];
+
+  steps.innerHTML = stepsData.map((s, i) => `
+    <div class="algo-step" style="animation-delay:${i * 0.12}s">
+      <div class="step-num">${i+1}</div>
+      <div class="step-text">${s}</div>
+    </div>`).join("");
+}
+
+// ─── RENDER ORDER ─────────────────────────────────────────────────────────
+function renderOrder() {
+  const container = document.getElementById("orderItems");
+  if (order.length === 0) {
+    container.innerHTML = `<div class="empty-state"><span class="empty-icon">🍽️</span>No items yet. Pick from the menu!</div>`;
+    return;
+  }
+  container.innerHTML = order.map(item => `
+    <div class="order-item">
+      <span class="order-item-emoji">${item.emoji}</span>
+      <span class="order-item-name">${item.name}</span>
+      <span class="order-item-price">₹${item.price}</span>
+      <button class="remove-btn" onclick="toggleItem(${item.id})">✕</button>
+    </div>`).join("");
+}
+
+// ─── RENDER SUMMARY ───────────────────────────────────────────────────────
+function renderSummary() {
+  const budget = parseFloat(document.getElementById("budgetInput").value) || 300;
+  const subtotal = order.reduce((s, i) => s + i.price, 0);
+  const tax = Math.round(subtotal * 0.05);
+  const total = subtotal + tax;
+  const pct = Math.min((subtotal / budget) * 100, 100);
+  const over = subtotal > budget;
+
+  document.getElementById("sumItems").textContent = order.length;
+  document.getElementById("sumSubtotal").textContent = `₹${subtotal}`;
+  document.getElementById("sumTax").textContent = `₹${tax}`;
+  document.getElementById("sumTotal").textContent = `₹${total}`;
+  document.getElementById("remainingDisplay").textContent = `₹${Math.max(0, budget - subtotal)}`;
+  document.getElementById("budgetPct").textContent = `${pct.toFixed(0)}%`;
+
+  const fill = document.getElementById("remainingFill");
+  fill.style.width = pct + "%";
+  fill.className = "remaining-fill" + (over ? " over" : "");
+
+  document.getElementById("placeBtn").disabled = order.length === 0;
+  document.getElementById("cartCount").textContent = order.length;
+}
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────
+function renderAll() {
+  renderMenu();
+  renderOrder();
+  renderSummary();
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function scrollToOrder() {
+  document.getElementById("orderAnchor").scrollIntoView({ behavior: "smooth" });
+}
+
+function placeOrder() {
+  const budget = parseFloat(document.getElementById("budgetInput").value) || 300;
+  const subtotal = order.reduce((s, i) => s + i.price, 0);
+  const tax = Math.round(subtotal * 0.05);
+  const total = subtotal + tax;
+  document.getElementById("modalMsg").textContent =
+    `${order.length} item(s) for ₹${total} (incl. GST). Budget used: ₹${subtotal} of ₹${budget}. The kitchen is on it! 🍳`;
+  document.getElementById("modal").classList.add("show");
+}
+
+function closeModal() {
+  document.getElementById("modal").classList.remove("show");
+  clearOrder();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────
+document.getElementById("budgetInput").addEventListener("input", renderSummary);
+renderAll();
+</script>
+</body>
+</html>
